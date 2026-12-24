@@ -1,0 +1,9 @@
+build/
+dist/
+.venv/
+.build-venv/
+__pycache__/
+*.pyc
+*.spec
+.wecom_cache/
+wecom_data/
