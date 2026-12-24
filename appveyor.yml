@@ -1,0 +1,31 @@
+version: 1.0.{build}
+image: Visual Studio 2022
+platform: x64
+branches:
+  only:
+    - main
+
+init:
+  - git config --global core.autocrlf false
+
+install:
+  - ps: |
+      Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe" -OutFile "$env:TEMP\python.exe"
+      Start-Process -FilePath "$env:TEMP\python.exe" -ArgumentList "/quiet InstallAllUsers=1 PrependPath=1 Include_test=0" -Wait
+      $env:PATH = "C:\Program Files\Python311;C:\Program Files\Python311\Scripts;" + $env:PATH
+      python --version
+      python -m pip install --upgrade pip pyinstaller pycryptodome
+
+build: off
+
+test: off
+
+build_script:
+  - ps: |
+      python -m PyInstaller --clean --noconfirm --onefile --name WeComMcpServer --collect-submodules Crypto server.py
+      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+artifacts:
+  - path: dist\WeComMcpServer.exe
+    name: WeComMcpServer-windows-x64
+    type: WebDeployPackage
